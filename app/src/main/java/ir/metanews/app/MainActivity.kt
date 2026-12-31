@@ -111,7 +111,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
        DropdownMenu(expanded=themeMenu,onDismissRequest={themeMenu=false}){
         DropdownMenuItem(text={Text("روشن")},leadingIcon={Icon(Icons.Filled.LightMode,null)},onClick={themeMode="light";context.getSharedPreferences("settings",0).edit().putString("theme","light").apply();themeMenu=false})
         DropdownMenuItem(text={Text("تاریک")},leadingIcon={Icon(Icons.Filled.DarkMode,null)},onClick={themeMode="dark";context.getSharedPreferences("settings",0).edit().putString("theme","dark").apply();themeMenu=false})
-        DropdownMenuItem(text={Text("مطابق دستگاه")},leadingIcon={Icon(Icons.Filled.SettingsBrightness,null)},onClick={themeMode="system";context.getSharedPreferences("settings",0).edit().putString("theme","system").apply();themeMenu=false})
+        DropdownMenuItem(text={Text("مطابق دستگاه")},leadingIcon={Icon(Icons.Filled.BrightnessAuto,null)},onClick={themeMode="system";context.getSharedPreferences("settings",0).edit().putString("theme","system").apply();themeMenu=false})
        }
       }
      }
