@@ -41,27 +41,37 @@ import java.util.Locale
 
 private data class NewsItem(val title:String,val summary:String,val link:String,val source:String,val category:String,val image:String?=null,val time:Long=0)
 private data class Feed(val name:String,val url:String,val category:String="همه")
-private val cats=listOf("همه","سیاسی","اقتصادی","ورزشی","حوادث","جهان","فرهنگی","سلامت","فناوری","اجتماعی","هنر و سینما","سایر")
+private val cats=listOf("همه","سیاسی","بین‌الملل","ورزشی","اجتماعی","اقتصادی","فرهنگی هنری","علمی پزشکی","فناوری","فیلم و صوت","عکس","استان‌ها","شهروند خبرنگار","وب‌گردی","حوادث و انتظامی","بانک و بورس","سینما و تئاتر","آموزش و دانشگاه")
 private val feeds=listOf(
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=3","سیاسی"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=8","ورزشی"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=4","اقتصادی"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=5","حوادث"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=13","فرهنگی"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=9","سایر"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=2","جهان"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=10","سلامت"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=11","سایر"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=14","سایر"),
- Feed("نورنیوز","https://nournews.ir/rss","همه"),
- Feed("نورنیوز","https://nournews.ir/feed","همه")
+ Feed("YJC","https://www.yjc.ir/fa/rss/allnews"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/1"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/3","سیاسی"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/3/13","سیاسی"), Feed("YJC","https://www.yjc.ir/fa/rss/3/27","سیاسی"), Feed("YJC","https://www.yjc.ir/fa/rss/3/14","سیاسی"), Feed("YJC","https://www.yjc.ir/fa/rss/3/28","سیاسی"), Feed("YJC","https://www.yjc.ir/fa/rss/3/29","سیاسی"), Feed("YJC","https://www.yjc.ir/fa/rss/3/70","سیاسی"), Feed("YJC","https://www.yjc.ir/fa/rss/3/15","سیاسی"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/9","بین‌الملل"), Feed("YJC","https://www.yjc.ir/fa/rss/9/121","بین‌الملل"), Feed("YJC","https://www.yjc.ir/fa/rss/9/252","بین‌الملل"), Feed("YJC","https://www.yjc.ir/fa/rss/9/228","بین‌الملل"), Feed("YJC","https://www.yjc.ir/fa/rss/9/229","بین‌الملل"), Feed("YJC","https://www.yjc.ir/fa/rss/9/251","بین‌الملل"), Feed("YJC","https://www.yjc.ir/fa/rss/9/250","بین‌الملل"), Feed("YJC","https://www.yjc.ir/fa/rss/9/227","بین‌الملل"), Feed("YJC","https://www.yjc.ir/fa/rss/9/101","بین‌الملل"), Feed("YJC","https://www.yjc.ir/fa/rss/9/226","بین‌الملل"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/8","ورزشی"), Feed("YJC","https://www.yjc.ir/fa/rss/8/60","ورزشی"), Feed("YJC","https://www.yjc.ir/fa/rss/8/66","ورزشی"), Feed("YJC","https://www.yjc.ir/fa/rss/8/67","ورزشی"), Feed("YJC","https://www.yjc.ir/fa/rss/8/64","ورزشی"), Feed("YJC","https://www.yjc.ir/fa/rss/8/155","ورزشی"), Feed("YJC","https://www.yjc.ir/fa/rss/8/84","ورزشی"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/5","اجتماعی"), Feed("YJC","https://www.yjc.ir/fa/rss/5/18","اجتماعی"), Feed("YJC","https://www.yjc.ir/fa/rss/5/99","حوادث و انتظامی"), Feed("YJC","https://www.yjc.ir/fa/rss/5/76","اجتماعی"), Feed("YJC","https://www.yjc.ir/fa/rss/5/74","اجتماعی"), Feed("YJC","https://www.yjc.ir/fa/rss/5/17","اجتماعی"), Feed("YJC","https://www.yjc.ir/fa/rss/5/20","اجتماعی"), Feed("YJC","https://www.yjc.ir/fa/rss/5/159","اجتماعی"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/6","اقتصادی"), Feed("YJC","https://www.yjc.ir/fa/rss/6/40","بانک و بورس"), Feed("YJC","https://www.yjc.ir/fa/rss/6/44","بانک و بورس"), Feed("YJC","https://www.yjc.ir/fa/rss/6/41","اقتصادی"), Feed("YJC","https://www.yjc.ir/fa/rss/6/43","اقتصادی"), Feed("YJC","https://www.yjc.ir/fa/rss/6/77","اقتصادی"), Feed("YJC","https://www.yjc.ir/fa/rss/6/78","اقتصادی"), Feed("YJC","https://www.yjc.ir/fa/rss/6/160","اقتصادی"), Feed("YJC","https://www.yjc.ir/fa/rss/6/152","اقتصادی"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/4","فرهنگی هنری"), Feed("YJC","https://www.yjc.ir/fa/rss/4/232","فرهنگی هنری"), Feed("YJC","https://www.yjc.ir/fa/rss/4/47","فرهنگی هنری"), Feed("YJC","https://www.yjc.ir/fa/rss/4/48","سینما و تئاتر"), Feed("YJC","https://www.yjc.ir/fa/rss/4/50","فرهنگی هنری"), Feed("YJC","https://www.yjc.ir/fa/rss/4/52","فرهنگی هنری"), Feed("YJC","https://www.yjc.ir/fa/rss/4/53","فرهنگی هنری"), Feed("YJC","https://www.yjc.ir/fa/rss/4/54","فرهنگی هنری"), Feed("YJC","https://www.yjc.ir/fa/rss/4/71","فرهنگی هنری"), Feed("YJC","https://www.yjc.ir/fa/rss/4/145","فرهنگی هنری"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/7","علمی پزشکی"), Feed("YJC","https://www.yjc.ir/fa/rss/7/168","آموزش و دانشگاه"), Feed("YJC","https://www.yjc.ir/fa/rss/7/158","آموزش و دانشگاه"), Feed("YJC","https://www.yjc.ir/fa/rss/7/57","علمی پزشکی"), Feed("YJC","https://www.yjc.ir/fa/rss/7/161","علمی پزشکی"), Feed("YJC","https://www.yjc.ir/fa/rss/7/83","فناوری"), Feed("YJC","https://www.yjc.ir/fa/rss/7/58","علمی پزشکی"), Feed("YJC","https://www.yjc.ir/fa/rss/7/156","فناوری"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/11","فیلم و صوت"), Feed("YJC","https://www.yjc.ir/fa/rss/11/144","فیلم و صوت"), Feed("YJC","https://www.yjc.ir/fa/rss/11/187","فیلم و صوت"), Feed("YJC","https://www.yjc.ir/fa/rss/11/100","فیلم و صوت"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/2","عکس"), Feed("YJC","https://www.yjc.ir/fa/rss/2/171","عکس"), Feed("YJC","https://www.yjc.ir/fa/rss/2/176","عکس"), Feed("YJC","https://www.yjc.ir/fa/rss/2/177","عکس"), Feed("YJC","https://www.yjc.ir/fa/rss/2/173","عکس"), Feed("YJC","https://www.yjc.ir/fa/rss/2/223","عکس"), Feed("YJC","https://www.yjc.ir/fa/rss/2/172","عکس"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/12","استان‌ها"), Feed("YJC","https://www.yjc.ir/fa/rss/15","شهروند خبرنگار"), Feed("YJC","https://www.yjc.ir/fa/rss/15/182","شهروند خبرنگار"),
+ Feed("YJC","https://www.yjc.ir/fa/rss/10","وب‌گردی"), Feed("YJC","https://www.yjc.ir/fa/rss/10/142","وب‌گردی"), Feed("YJC","https://www.yjc.ir/fa/rss/10/230","وب‌گردی"), Feed("YJC","https://www.yjc.ir/fa/rss/10/241","وب‌گردی"), Feed("YJC","https://www.yjc.ir/fa/rss/10/249","وب‌گردی"), Feed("YJC","https://www.yjc.ir/fa/rss/10/92","وب‌گردی"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=3","سیاسی"), Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=8","ورزشی"), Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=4","اقتصادی"), Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=5","حوادث و انتظامی"), Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=13","فرهنگی هنری"), Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=9","همه"), Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=2","بین‌الملل"), Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=10","علمی پزشکی"),
+ Feed("نورنیوز","https://nournews.ir/rss"), Feed("نورنیوز","https://nournews.ir/feed")
 )
 class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{MetaNewsApp()}}}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun MetaNewsApp(){
  val context= LocalContext.current
- val ink=Color(0xFF14233B); val accent=Color(0xFF176B67); val bg=Color(0xFFF4F7F8)
+ var themeMode by remember { mutableStateOf(context.getSharedPreferences("settings",0).getString("theme","system") ?: "system") }
+ val systemDark=androidx.compose.foundation.isSystemInDarkTheme()
+ val darkTheme=when(themeMode){"dark"->true;"light"->false;else->systemDark}
+ val ink=if(darkTheme) Color(0xFF101B2B) else Color(0xFF14233B)
+ val accent=if(darkTheme) Color(0xFF67D4C2) else Color(0xFF176B67)
+ val bg=if(darkTheme) Color(0xFF0B1220) else Color(0xFFF4F7F8)
+ var themeMenu by remember { mutableStateOf(false) }
  var category by remember{mutableStateOf("همه")}; var news by remember{mutableStateOf<List<NewsItem>>(emptyList())}
  var loading by remember{mutableStateOf(true)}; var error by remember{mutableStateOf<String?>(null)}
  var opened by remember{mutableStateOf<NewsItem?>(null)}; var search by remember{mutableStateOf(false)}
@@ -76,7 +86,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
   loading=false
  }
  val shown=news.filter{(category=="همه"||it.category==category)&&(!savedOnly||it.link in saved)&&(query.isBlank()||norm(it.title+" "+it.summary).contains(norm(query)))}
- MaterialTheme(colorScheme=lightColorScheme(primary=accent,onPrimary=Color.White,secondary=Color(0xFFE8A93A),background=bg,surface=Color.White,onSurface=ink,surfaceVariant=Color(0xFFE9F0F1),onSurfaceVariant=Color(0xFF64747B))){
+ MaterialTheme(colorScheme=if(darkTheme) darkColorScheme(primary=accent,onPrimary=Color(0xFF06221E),secondary=Color(0xFFFFC66D),background=bg,surface=Color(0xFF172337),onSurface=Color(0xFFE7EDF5),surfaceVariant=Color(0xFF223149),onSurfaceVariant=Color(0xFFAFBDCC)) else lightColorScheme(primary=accent,onPrimary=Color.White,secondary=Color(0xFFE8A93A),background=bg,surface=Color.White,onSurface=ink,surfaceVariant=Color(0xFFE9F0F1),onSurfaceVariant=Color(0xFF64747B))){
   if(opened!=null){val n=opened!!
    Scaffold(containerColor=bg,topBar={TopAppBar(title={Text("جزئیات خبر",fontWeight=FontWeight.Bold)},navigationIcon={IconButton(onClick={opened=null}){Icon(Icons.AutoMirrored.Filled.ArrowBack,"بازگشت")}},actions={IconButton(onClick={if(n.link in saved)saved.remove(n.link)else saved.add(n.link)}){Icon(if(n.link in saved)Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,"ذخیره")}})}){p->
     Column(Modifier.fillMaxSize().padding(p).padding(18.dp)){
@@ -97,6 +107,13 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
       IconButton(onClick={search=!search;if(!search)query=""}){Icon(if(search)Icons.Filled.Close else Icons.Filled.Search,"جستجو",tint=Color.White)}
       IconButton(onClick={savedOnly=!savedOnly}){Icon(Icons.Filled.Bookmark,"ذخیره‌شده‌ها",tint=if(savedOnly)Color(0xFFFFC857)else Color.White)}
       IconButton(onClick={reload++},enabled=!loading){Icon(Icons.Filled.Refresh,"تازه‌سازی",tint=Color.White)}
+      Box { IconButton(onClick={themeMenu=true}){Icon(Icons.Filled.Palette,"پوسته برنامه",tint=Color.White)}
+       DropdownMenu(expanded=themeMenu,onDismissRequest={themeMenu=false}){
+        DropdownMenuItem(text={Text("روشن")},leadingIcon={Icon(Icons.Filled.LightMode,null)},onClick={themeMode="light";context.getSharedPreferences("settings",0).edit().putString("theme","light").apply();themeMenu=false})
+        DropdownMenuItem(text={Text("تاریک")},leadingIcon={Icon(Icons.Filled.DarkMode,null)},onClick={themeMode="dark";context.getSharedPreferences("settings",0).edit().putString("theme","dark").apply();themeMenu=false})
+        DropdownMenuItem(text={Text("مطابق دستگاه")},leadingIcon={Icon(Icons.Filled.SettingsBrightness,null)},onClick={themeMode="system";context.getSharedPreferences("settings",0).edit().putString("theme","system").apply();themeMenu=false})
+       }
+      }
      }
      if(search)OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),placeholder={Text("جستجو در خبرها")},singleLine=true,shape=RoundedCornerShape(15.dp))
      Text(if(savedOnly)"خبرهای ذخیره‌شده" else "آخرین خبرها از منابع فارسی",color=Color(0xFFD0DCE7),fontSize=12.sp,modifier=Modifier.padding(start=20.dp,bottom=12.dp))
@@ -114,7 +131,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
       else->LazyColumn(contentPadding=PaddingValues(start=14.dp,end=14.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){
        item{Row(Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=2.dp),verticalAlignment=Alignment.CenterVertically){Text(if(category=="همه")"منتخب خبرها"else category,fontSize=17.sp,fontWeight=FontWeight.ExtraBold);Spacer(Modifier.weight(1f));Text(shown.size.toString()+" خبر",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp)}}
        items(shown,key={it.link}){n->
-        Card(Modifier.fillMaxWidth().clickable{opened=n},shape=RoundedCornerShape(19.dp),colors=CardDefaults.cardColors(containerColor=Color.White),elevation=CardDefaults.cardElevation(1.dp)){
+        Card(Modifier.fillMaxWidth().clickable{opened=n},shape=RoundedCornerShape(19.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),elevation=CardDefaults.cardElevation(1.dp)){
          Column(Modifier.padding(14.dp)){
           Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(7.dp).clip(CircleShape).background(accent));Spacer(Modifier.width(7.dp));Text(n.source,color=accent,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.width(8.dp));Text("• "+n.category,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=11.sp);Spacer(Modifier.weight(1f));IconButton(onClick={if(n.link in saved)saved.remove(n.link)else saved.add(n.link)},modifier=Modifier.size(28.dp)){Icon(if(n.link in saved)Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,"ذخیره",tint=if(n.link in saved)accent else Color.Gray,modifier=Modifier.size(19.dp))}}
           Spacer(Modifier.height(8.dp));if(n.image!=null)AsyncImage(n.image,null,Modifier.fillMaxWidth().height(158.dp).clip(RoundedCornerShape(14.dp)),contentScale=ContentScale.Crop)
