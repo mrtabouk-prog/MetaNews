@@ -56,7 +56,7 @@ function openArticle(a){activeArticle=a;$('article').textContent='';if(a.urlToIm
 function back(){if($('detail').classList.contains('open')){$('detail').classList.remove('open');return true;}if($('settings').classList.contains('open')){$('settings').classList.remove('open');return true;}return false;}
 window.handleBack=back;$('back').onclick=back;$('closeSettings').onclick=back;
 $('keybtn').onclick=()=>$('settings').classList.add('open');
-$('saveKey').onclick=()=>{let k=$('apiKey').value.trim();if(!k){$('apiKey').focus();return;}if(!native.saveApiKey(k)){$('note').textContent='ذخیره کلید انجام نشد؛ دوباره تلاش کنید.';return;}$('apiKey').value='';$('settings').classList.remove('open');loadSources().then(load);};
+$('saveKey').onclick=()=>{let k=$('apiKey').value.trim();if(!k){$('apiKey').focus();return;}if(!native.saveApiKey(k)){$('note').textContent='ذخیره کلید انجام نشد؛ دوباره تلاش کنید.';return;}$('apiKey').value='';$('settings').classList.remove('open');loadSources().then(()=>load());};
 $('share').onclick=()=>{if(activeArticle&&activeArticle.url){if(navigator.share)navigator.share({title:activeArticle.title,url:activeArticle.url}).catch(()=>{});else native.openUrl(activeArticle.url)}};
-drawTabs();if(native&&native.hasApiKey()){loadSources().then(load)}else{$('settings').classList.add('open');$('note').textContent='برای شروع، کلید API اَپی‌اِکو را وارد کنید.';}
+drawTabs();if(native&&native.hasApiKey()){loadSources().then(()=>load())}else{$('settings').classList.add('open');$('note').textContent='برای شروع، کلید API اَپی‌اِکو را وارد کنید.';}
 </script></body></html>
