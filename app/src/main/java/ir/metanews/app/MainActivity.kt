@@ -32,6 +32,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -194,8 +197,12 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
      Spacer(Modifier.height(16.dp));Text(n.category,color=accent,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp))
      Text(n.title,fontSize=23.sp,lineHeight=36.sp,fontWeight=FontWeight.ExtraBold);Spacer(Modifier.height(12.dp))
      Text(n.source+" • "+dateText(n.time),color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp)
-     Spacer(Modifier.height(18.dp));Text(n.summary.ifBlank{"برای مشاهده متن کامل خبر به وب‌سایت منبع مراجعه کنید."},fontSize=16.sp,lineHeight=29.sp)
-     Spacer(Modifier.weight(1f));Button(onClick={runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(n.link)))}},Modifier.fillMaxWidth().height(54.dp),shape=RoundedCornerShape(17.dp)){Text("مطالعه متن کامل در منبع خبر",fontWeight=FontWeight.Bold)}
+     Spacer(Modifier.height(14.dp))
+     AndroidView(
+      modifier=Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(16.dp)),
+      factory={ctx->WebView(ctx).apply{settings.javaScriptEnabled=true;settings.domStorageEnabled=true;settings.loadsImagesAutomatically=true;settings.useWideViewPort=true;settings.loadWithOverviewMode=true;webViewClient=WebViewClient();loadUrl(n.link)}},
+      update={view->if(view.url!=n.link)view.loadUrl(n.link)}
+     )
     }
    }
   }else{
