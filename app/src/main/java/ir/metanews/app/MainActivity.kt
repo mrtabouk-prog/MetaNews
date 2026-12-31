@@ -97,7 +97,7 @@ private val feeds=listOf(
  Feed("YJC","https://www.yjc.ir/fa/rss/46","استان‌ها"), Feed("YJC","https://www.yjc.ir/fa/rss/46/217","استان‌ها"),
  Feed("YJC","https://www.yjc.ir/fa/rss/47","استان‌ها"), Feed("YJC","https://www.yjc.ir/fa/rss/47/218","استان‌ها"),
  Feed("YJC","https://www.yjc.ir/fa/rss/49","استان‌ها"), Feed("YJC","https://www.yjc.ir/fa/rss/49/220","استان‌ها"),
- Feed("YJC","https://www.yjc.ir/fa/rss/50","استان‌ها"), Feed("YJC","https://www.yjc.ir/fa/rss/50/221","استان‌ها")
+ Feed("YJC","https://www.yjc.ir/fa/rss/50","استان‌ها"), Feed("YJC","https://www.yjc.ir/fa/rss/50/221","استان‌ها"),
  // فیدهای پربیننده و پربحث
   Feed("YJC","https://www.yjc.ir/fa/rss/all/mostvisited","پربیننده‌ترین"), Feed("YJC","https://www.yjc.ir/fa/rss/all/mostcommented","پربحث‌ترین"),
  Feed("YJC","https://www.yjc.ir/fa/rss/1/mostvisited","پربیننده‌ترین"), Feed("YJC","https://www.yjc.ir/fa/rss/1/mostcommented","پربحث‌ترین"),
@@ -144,7 +144,7 @@ private val feeds=listOf(
  Feed("YJC","https://www.yjc.ir/fa/rss/46/mostvisited","پربیننده‌ترین"), Feed("YJC","https://www.yjc.ir/fa/rss/46/mostcommented","پربحث‌ترین"),
  Feed("YJC","https://www.yjc.ir/fa/rss/47/mostvisited","پربیننده‌ترین"), Feed("YJC","https://www.yjc.ir/fa/rss/47/mostcommented","پربحث‌ترین"),
  Feed("YJC","https://www.yjc.ir/fa/rss/49/mostvisited","پربیننده‌ترین"), Feed("YJC","https://www.yjc.ir/fa/rss/49/mostcommented","پربحث‌ترین"),
- Feed("YJC","https://www.yjc.ir/fa/rss/50/mostvisited","پربیننده‌ترین"), Feed("YJC","https://www.yjc.ir/fa/rss/50/mostcommented","پربحث‌ترین")
+ Feed("YJC","https://www.yjc.ir/fa/rss/50/mostvisited","پربیننده‌ترین"), Feed("YJC","https://www.yjc.ir/fa/rss/50/mostcommented","پربحث‌ترین"),
  Feed("نورنیوز","https://nournews.ir/rss"), Feed("نورنیوز","https://nournews.ir/feed")
 )
 class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{MetaNewsApp()}}}
@@ -169,9 +169,15 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  fun toggleSaved(link:String){if(link in saved)saved.remove(link)else saved.add(link);context.getSharedPreferences("saved_news",0).edit().putStringSet("links",saved.toSet()).apply()}
  BackHandler(enabled=true){when{opened!=null->opened=null;search->{search=false;query=""};savedOnly->savedOnly=false;archiveOnly->archiveOnly=false;category!="همه"->category="همه";else->exitDialog=true}}
  if(exitDialog)AlertDialog(onDismissRequest={exitDialog=false},title={Text("خروج از متانیوز")},text={Text("آیا می‌خواهید از برنامه خارج شوید؟")},confirmButton={TextButton(onClick={exitDialog=false;(context as? ComponentActivity)?.finish()}){Text("خروج")}},dismissButton={TextButton(onClick={exitDialog=false}){Text("ادامه")}})
- LaunchedEffect(reload){
+ LaunchedEffect(reload,category){
   loading=true;error=null
-  val got=withContext(Dispatchers.IO){val gate=Semaphore(8);feeds.map{f->async{gate.withPermit{runCatching{fetchFeed(f)}.getOrDefault(emptyList())}}}.awaitAll().flatten()}
+  val selectedFeeds=when(category){
+   "همه"->feeds.filter{it.category=="همه"||!it.url.contains("/rss/")||it.url.substringAfter("/rss/").let{tail->!tail.contains("/")}}
+   "پربیننده‌ترین"->feeds.filter{it.category==category&&it.url.substringAfter("/rss/").substringBefore("/").let{v->v=="all"||v.toIntOrNull() in setOf(1,2,3,4,5,6,7,8,9,10,11,12,15)}}
+   "پربحث‌ترین"->feeds.filter{it.category==category&&it.url.substringAfter("/rss/").substringBefore("/").let{v->v=="all"||v.toIntOrNull() in setOf(1,2,3,4,5,6,7,8,9,10,11,12,15)}}
+   else->feeds.filter{it.category==category}
+  }
+  val got=withContext(Dispatchers.IO){val gate=Semaphore(8);selectedFeeds.map{f->async{gate.withPermit{runCatching{fetchFeed(f)}.getOrDefault(emptyList())}}}.awaitAll().flatten()}
   val fresh=got.distinctBy{norm(it.link).ifBlank{norm(it.title)}}.sortedByDescending{it.time}.take(500)
   if(fresh.isNotEmpty()){archiveDb.upsertAll(fresh);news=archiveDb.getAll()}
   if(news.isEmpty())error="از منابع خبری پاسخی دریافت نشد. اینترنت را بررسی و دوباره تلاش کنید."
