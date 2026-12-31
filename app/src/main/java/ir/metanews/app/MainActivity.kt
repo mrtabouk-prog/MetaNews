@@ -33,6 +33,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import org.xmlpull.v1.XmlPullParser
 import java.net.HttpURLConnection
 import java.net.URL
@@ -79,7 +81,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  val saved= remember{mutableStateListOf<String>()}; var reload by remember{mutableIntStateOf(0)}
  LaunchedEffect(reload){
   loading=true;error=null
-  val got=withContext(Dispatchers.IO){feeds.map{f->async{runCatching{fetchFeed(f)}.getOrDefault(emptyList())}}.awaitAll().flatten()}
+  val got=withContext(Dispatchers.IO){val gate=Semaphore(8);feeds.map{f->async{gate.withPermit{runCatching{fetchFeed(f)}.getOrDefault(emptyList())}}}.awaitAll().flatten()}
   news=got.distinctBy{norm(it.link).ifBlank{norm(it.title)}}.sortedByDescending{it.time}.take(500)
   if(news.isEmpty())error="از منابع خبری پاسخی دریافت نشد. اینترنت را بررسی و دوباره تلاش کنید."
   else if(news.size<5)error="تعداد کمی خبر دریافت شد؛ بعضی منابع ممکن است موقتاً در دسترس نباشند."
@@ -175,17 +177,22 @@ private fun resolve(base:String,value:String):String?=if(value.isBlank())null el
 private fun clean(v:String)=android.text.Html.fromHtml(v,android.text.Html.FROM_HTML_MODE_LEGACY).toString().replace(Regex("\\s+")," ").trim()
 private fun norm(v:String)=v.replace('ي','ی').replace('ك','ک').replace('\u200c',' ').lowercase(Locale.ROOT)
 private fun classify(v:String):String{
- val t=norm(v);val rules=listOf(
- "ورزشی" to listOf("فوتبال","ورزش","پرسپولیس","استقلال","والیبال","کشتی","لیگ برتر","تیم ملی","مربی"),
- "اقتصادی" to listOf("اقتصاد","دلار","ارز","بورس","تورم","قیمت","بازار","بانک","مسکن","خودرو","طلا"),
- "فناوری" to listOf("فناوری","هوش مصنوعی","اینترنت","موبایل","گوشی","اپل","اندروید","مایکروسافت","نرم افزار"),
- "سیاسی" to listOf("سیاست","مجلس","دولت","وزیر","رئیس جمهور","انتخابات","دیپلماسی","تحریم"),
- "جهان" to listOf("جهان","بین الملل","آمریکا","روسیه","چین","اروپا","اسرائیل","غزه","سازمان ملل"),
- "سلامت" to listOf("سلامت","پزشکی","درمان","بیمارستان","واکسن","بیماری","دارو"),
- "حوادث" to listOf("حوادث","تصادف","آتش سوزی","زلزله","پلیس","سرقت"),
- "فرهنگی" to listOf("فرهنگ","هنر","سینما","فیلم","کتاب","موسیقی","تئاتر","بازیگر"),
- "اجتماعی" to listOf("جامعه","مدرسه","دانشگاه","آموزش","هواشناسی"))
- return rules.maxByOrNull{it.second.count{key->norm(key) in t}}?.takeIf{it.second.any{key->norm(key) in t}}?.first?:"سایر"
+ val t=norm(v)
+ val rules=listOf(
+ "ورزشی" to listOf("فوتبال","ورزش","پرسپولیس","استقلال","والیبال","کشتی","لیگ برتر","تیم ملی","مربی","بسکتبال"),
+ "بانک و بورس" to listOf("بانک","بیمه","بورس","سهام","شاخص کل","فرابورس"),
+ "اقتصادی" to listOf("اقتصاد","دلار","ارز","تورم","قیمت","بازار","مسکن","خودرو","طلا","نفت","انرژی","تجارت","کشاورزی","استخدام"),
+ "فناوری" to listOf("فناوری","هوش مصنوعی","اینترنت","موبایل","گوشی","اپل","اندروید","مایکروسافت","نرم افزار","فضایی","نجوم"),
+ "آموزش و دانشگاه" to listOf("دانشگاه","کنکور","مدرسه","آموزش و پرورش","دانشجو","آموزشی"),
+ "سیاسی" to listOf("سیاست","مجلس","دولت","وزیر","رئیس جمهور","انتخابات","دیپلماسی","تحریم","دفاعی","امنیتی"),
+ "بین‌الملل" to listOf("جهان","بین الملل","آمریکا","روسیه","چین","اروپا","اسرائیل","غزه","سازمان ملل","افغانستان","خاورمیانه"),
+ "علمی پزشکی" to listOf("سلامت","پزشکی","درمان","بیمارستان","واکسن","بیماری","دارو","بهداشت","کلینیک"),
+ "حوادث و انتظامی" to listOf("حوادث","تصادف","آتش سوزی","زلزله","پلیس","سرقت","انتظامی"),
+ "سینما و تئاتر" to listOf("سینما","فیلم","تئاتر","بازیگر","کارگردان"),
+ "فرهنگی هنری" to listOf("فرهنگ","هنر","کتاب","موسیقی","قرآن","میراث فرهنگی","گردشگری","ادبیات"),
+ "اجتماعی" to listOf("جامعه","شهری","رفاه","خانواده","محیط زیست","نظام وظیفه","اجتماعی")
+ )
+ return rules.maxByOrNull{rule->rule.second.count{key->norm(key) in t}}?.takeIf{rule->rule.second.any{key->norm(key) in t}}?.first?:"سایر"
 }
 private fun parseDate(v:String):Long{if(v.isBlank())return 0;val ps=listOf("EEE, dd MMM yyyy HH:mm:ss Z","dd MMM yyyy HH:mm:ss Z","yyyy-MM-dd'T'HH:mm:ssXXX","yyyy-MM-dd'T'HH:mm:ss'Z'");return ps.firstNotNullOfOrNull{p->runCatching{SimpleDateFormat(p,Locale.US).parse(v.trim())?.time}.getOrNull()}?:0}
 private fun dateText(t:Long)=if(t<=0)"زمان انتشار نامشخص"else SimpleDateFormat("yyyy/MM/dd  HH:mm",Locale("fa","IR")).format(t)
