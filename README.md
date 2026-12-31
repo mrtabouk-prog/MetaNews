@@ -1,3 +1,9 @@
 # MetaNews
+اپلیکیشن اندرویدی اخبار فارسی با Kotlin و Jetpack Compose.
 
-Persian News Android Application.
+## ساخت APK
+با هر Push به شاخه‌های مخزن یا اجرای دستی GitHub Actions، نسخه Debug ساخته می‌شود.
+فایل APK را از بخش Actions و قسمت Artifacts دریافت کنید.
+
+## منابع
+خوراک RSS ایرنا، مهر، ایسنا و زومیت؛ دسترس‌پذیری هر منبع به وضعیت سرویس RSS آن وابسته است.
