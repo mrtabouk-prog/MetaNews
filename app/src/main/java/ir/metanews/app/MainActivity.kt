@@ -1,9 +1,13 @@
 package ir.metanews.app
 import android.content.Intent
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
 import android.net.Uri
 import android.os.Bundle
 import android.util.Xml
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,23 +78,30 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  val accent=if(darkTheme) Color(0xFF67D4C2) else Color(0xFF176B67)
  val bg=if(darkTheme) Color(0xFF0B1220) else Color(0xFFF4F7F8)
  var themeMenu by remember { mutableStateOf(false) }
- var category by remember{mutableStateOf("همه")}; var news by remember{mutableStateOf<List<NewsItem>>(emptyList())}
+ val archiveDb=remember { NewsArchiveDb(context) }
+ var category by remember{mutableStateOf("همه")}; var news by remember{mutableStateOf(archiveDb.getAll()) }
+ var archiveOnly by remember{mutableStateOf(false)}; var exitDialog by remember{mutableStateOf(false)}
  var loading by remember{mutableStateOf(true)}; var error by remember{mutableStateOf<String?>(null)}
  var opened by remember{mutableStateOf<NewsItem?>(null)}; var search by remember{mutableStateOf(false)}
  var query by remember{mutableStateOf("")}; var savedOnly by remember{mutableStateOf(false)}
- val saved= remember{mutableStateListOf<String>()}; var reload by remember{mutableIntStateOf(0)}
+ val saved= remember{mutableStateListOf<String>().apply { addAll(context.getSharedPreferences("saved_news",0).getStringSet("links", emptySet()) ?: emptySet()) }}; var reload by remember{mutableIntStateOf(0)}
+ fun toggleSaved(link:String){if(link in saved)saved.remove(link)else saved.add(link);context.getSharedPreferences("saved_news",0).edit().putStringSet("links",saved.toSet()).apply()}
+ BackHandler(enabled=true){when{opened!=null->opened=null;search->{search=false;query=""};savedOnly->savedOnly=false;archiveOnly->archiveOnly=false;category!="همه"->category="همه";else->exitDialog=true}}
+ if(exitDialog)AlertDialog(onDismissRequest={exitDialog=false},title={Text("خروج از متانیوز")},text={Text("آیا می‌خواهید از برنامه خارج شوید؟")},confirmButton={TextButton(onClick={exitDialog=false;(context as? ComponentActivity)?.finish()}){Text("خروج")}},dismissButton={TextButton(onClick={exitDialog=false}){Text("ادامه")}})
  LaunchedEffect(reload){
   loading=true;error=null
   val got=withContext(Dispatchers.IO){val gate=Semaphore(8);feeds.map{f->async{gate.withPermit{runCatching{fetchFeed(f)}.getOrDefault(emptyList())}}}.awaitAll().flatten()}
-  news=got.distinctBy{norm(it.link).ifBlank{norm(it.title)}}.sortedByDescending{it.time}.take(500)
+  val fresh=got.distinctBy{norm(it.link).ifBlank{norm(it.title)}}.sortedByDescending{it.time}.take(500)
+  if(fresh.isNotEmpty()){archiveDb.upsertAll(fresh);news=archiveDb.getAll()}
   if(news.isEmpty())error="از منابع خبری پاسخی دریافت نشد. اینترنت را بررسی و دوباره تلاش کنید."
   else if(news.size<5)error="تعداد کمی خبر دریافت شد؛ بعضی منابع ممکن است موقتاً در دسترس نباشند."
   loading=false
  }
- val shown=news.filter{(category=="همه"||it.category==category)&&(!savedOnly||it.link in saved)&&(query.isBlank()||norm(it.title+" "+it.summary).contains(norm(query)))}
+ val baseItems=if(archiveOnly)archiveDb.getAll() else news
+ val shown=baseItems.filter{(category=="همه"||it.category==category)&&(!savedOnly||it.link in saved)&&(query.isBlank()||norm(it.title+" "+it.summary).contains(norm(query)))}
  MaterialTheme(colorScheme=if(darkTheme) darkColorScheme(primary=accent,onPrimary=Color(0xFF06221E),secondary=Color(0xFFFFC66D),background=bg,surface=Color(0xFF172337),onSurface=Color(0xFFE7EDF5),surfaceVariant=Color(0xFF223149),onSurfaceVariant=Color(0xFFAFBDCC)) else lightColorScheme(primary=accent,onPrimary=Color.White,secondary=Color(0xFFE8A93A),background=bg,surface=Color.White,onSurface=ink,surfaceVariant=Color(0xFFE9F0F1),onSurfaceVariant=Color(0xFF64747B))){
   if(opened!=null){val n=opened!!
-   Scaffold(containerColor=bg,topBar={TopAppBar(title={Text("جزئیات خبر",fontWeight=FontWeight.Bold)},navigationIcon={IconButton(onClick={opened=null}){Icon(Icons.AutoMirrored.Filled.ArrowBack,"بازگشت")}},actions={IconButton(onClick={if(n.link in saved)saved.remove(n.link)else saved.add(n.link)}){Icon(if(n.link in saved)Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,"ذخیره")}})}){p->
+   Scaffold(containerColor=bg,topBar={TopAppBar(title={Text("جزئیات خبر",fontWeight=FontWeight.Bold)},navigationIcon={IconButton(onClick={opened=null}){Icon(Icons.AutoMirrored.Filled.ArrowBack,"بازگشت")}},actions={IconButton(onClick={toggleSaved(n.link)}){Icon(if(n.link in saved)Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,"ذخیره")}})}){p->
     Column(Modifier.fillMaxSize().padding(p).padding(18.dp)){
      if(n.image!=null)AsyncImage(n.image,null,Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(22.dp)),contentScale=ContentScale.Crop)
      Spacer(Modifier.height(16.dp));Text(n.category,color=accent,fontWeight=FontWeight.Bold);Spacer(Modifier.height(8.dp))
@@ -107,7 +118,8 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
       Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha=.13f)),contentAlignment=Alignment.Center){Icon(Icons.Filled.Newspaper,null,tint=Color.White,modifier=Modifier.size(25.dp))}
       Spacer(Modifier.width(11.dp));Column(Modifier.weight(1f)){Text("MetaNews",color=Color.White,fontSize=23.sp,fontWeight=FontWeight.Black);Text("خبرها را یک‌جا دنبال کن",color=Color(0xFFB8C7D5),fontSize=11.sp)}
       IconButton(onClick={search=!search;if(!search)query=""}){Icon(if(search)Icons.Filled.Close else Icons.Filled.Search,"جستجو",tint=Color.White)}
-      IconButton(onClick={savedOnly=!savedOnly}){Icon(Icons.Filled.Bookmark,"ذخیره‌شده‌ها",tint=if(savedOnly)Color(0xFFFFC857)else Color.White)}
+      IconButton(onClick={savedOnly=!savedOnly;archiveOnly=false}){Icon(Icons.Filled.Bookmark,"نشان‌شده‌ها",tint=if(savedOnly)Color(0xFFFFC857)else Color.White)}
+      IconButton(onClick={archiveOnly=!archiveOnly;savedOnly=false;category="همه"}){Icon(Icons.Filled.Inventory2,"آرشیو آفلاین",tint=if(archiveOnly)Color(0xFFFFC857)else Color.White)}
       IconButton(onClick={reload++},enabled=!loading){Icon(Icons.Filled.Refresh,"تازه‌سازی",tint=Color.White)}
       Box { IconButton(onClick={themeMenu=true}){Icon(Icons.Filled.Palette,"پوسته برنامه",tint=Color.White)}
        DropdownMenu(expanded=themeMenu,onDismissRequest={themeMenu=false}){
@@ -118,7 +130,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
       }
      }
      if(search)OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),placeholder={Text("جستجو در خبرها")},singleLine=true,shape=RoundedCornerShape(15.dp))
-     Text(if(savedOnly)"خبرهای ذخیره‌شده" else "آخرین خبرها از منابع فارسی",color=Color(0xFFD0DCE7),fontSize=12.sp,modifier=Modifier.padding(start=20.dp,bottom=12.dp))
+     Text(when{savedOnly->"خبرهای نشان‌شده";archiveOnly->"آرشیو آفلاین • ${news.size} خبر ذخیره‌شده";else->"آخرین خبرها از منابع فارسی"},color=Color(0xFFD0DCE7),fontSize=12.sp,modifier=Modifier.padding(start=20.dp,bottom=12.dp))
     }
    }){p->
     Column(Modifier.fillMaxSize().padding(p)){
@@ -129,13 +141,13 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
      if(error!=null&&!loading)Text(error!!,Modifier.fillMaxWidth().padding(horizontal=18.dp,vertical=6.dp),color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp)
      when{
       loading&&news.isEmpty()->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator(color=accent);Spacer(Modifier.height(12.dp));Text("در حال دریافت تازه‌ترین خبرها…")}}
-      shown.isEmpty()->Box(Modifier.fillMaxSize().padding(28.dp),contentAlignment=Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(Icons.Filled.Newspaper,null,tint=Color(0xFF9BAEB1),modifier=Modifier.size(48.dp));Spacer(Modifier.height(12.dp));Text(if(savedOnly)"هنوز خبری ذخیره نکرده‌اید" else "خبری در این دسته پیدا نشد",fontWeight=FontWeight.Bold);Text("دسته دیگری را انتخاب کنید یا خبرها را تازه‌سازی کنید.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp);Spacer(Modifier.height(14.dp));OutlinedButton(onClick={reload++}){Text("تلاش دوباره")}}}
+      shown.isEmpty()->Box(Modifier.fillMaxSize().padding(28.dp),contentAlignment=Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){Icon(Icons.Filled.Newspaper,null,tint=Color(0xFF9BAEB1),modifier=Modifier.size(48.dp));Spacer(Modifier.height(12.dp));Text(if(savedOnly)"هنوز خبری نشان‌دار نکرده‌اید" else if(archiveOnly)"آرشیو آفلاین خالی است؛ برای دریافت و ذخیره خبرها اینترنت را روشن کنید." else "خبری در این دسته پیدا نشد",fontWeight=FontWeight.Bold);Text("دسته دیگری را انتخاب کنید یا خبرها را تازه‌سازی کنید.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp);Spacer(Modifier.height(14.dp));OutlinedButton(onClick={reload++}){Text("تلاش دوباره")}}}
       else->LazyColumn(contentPadding=PaddingValues(start=14.dp,end=14.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){
        item{Row(Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=2.dp),verticalAlignment=Alignment.CenterVertically){Text(if(category=="همه")"منتخب خبرها"else category,fontSize=17.sp,fontWeight=FontWeight.ExtraBold);Spacer(Modifier.weight(1f));Text(shown.size.toString()+" خبر",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp)}}
        items(shown,key={it.link}){n->
         Card(Modifier.fillMaxWidth().clickable{opened=n},shape=RoundedCornerShape(19.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),elevation=CardDefaults.cardElevation(1.dp)){
          Column(Modifier.padding(14.dp)){
-          Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(7.dp).clip(CircleShape).background(accent));Spacer(Modifier.width(7.dp));Text(n.source,color=accent,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.width(8.dp));Text("• "+n.category,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=11.sp);Spacer(Modifier.weight(1f));IconButton(onClick={if(n.link in saved)saved.remove(n.link)else saved.add(n.link)},modifier=Modifier.size(28.dp)){Icon(if(n.link in saved)Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,"ذخیره",tint=if(n.link in saved)accent else Color.Gray,modifier=Modifier.size(19.dp))}}
+          Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(7.dp).clip(CircleShape).background(accent));Spacer(Modifier.width(7.dp));Text(n.source,color=accent,fontSize=11.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.width(8.dp));Text("• "+n.category,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=11.sp);Spacer(Modifier.weight(1f));IconButton(onClick={toggleSaved(n.link)},modifier=Modifier.size(28.dp)){Icon(if(n.link in saved)Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,"ذخیره",tint=if(n.link in saved)accent else Color.Gray,modifier=Modifier.size(19.dp))}}
           Spacer(Modifier.height(8.dp));if(n.image!=null)AsyncImage(n.image,null,Modifier.fillMaxWidth().height(158.dp).clip(RoundedCornerShape(14.dp)),contentScale=ContentScale.Crop)
           if(n.image!=null)Spacer(Modifier.height(10.dp));Text(n.title,fontSize=15.sp,lineHeight=25.sp,fontWeight=FontWeight.Bold,maxLines=3,overflow=TextOverflow.Ellipsis)
           if(n.summary.isNotBlank()){Spacer(Modifier.height(6.dp));Text(n.summary,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp,lineHeight=20.sp,maxLines=2,overflow=TextOverflow.Ellipsis)}
@@ -151,6 +163,13 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  }
 }
 
+private class NewsArchiveDb(context:Context):SQLiteOpenHelper(context,"metanews_archive.db",null,1){
+ override fun onCreate(db:SQLiteDatabase){db.execSQL("CREATE TABLE articles(link TEXT PRIMARY KEY,title TEXT NOT NULL,summary TEXT,source TEXT,category TEXT,image TEXT,time INTEGER)")}
+ override fun onUpgrade(db:SQLiteDatabase,oldVersion:Int,newVersion:Int){}
+ fun upsertAll(items:List<NewsItem>){writableDatabase.beginTransaction();try{items.forEach{n->val v=android.content.ContentValues().apply{put("link",n.link);put("title",n.title);put("summary",n.summary);put("source",n.source);put("category",n.category);put("image",n.image);put("time",n.time)};writableDatabase.insertWithOnConflict("articles",null,v,SQLiteDatabase.CONFLICT_REPLACE)};writableDatabase.execSQL("DELETE FROM articles WHERE link NOT IN (SELECT link FROM articles ORDER BY time DESC LIMIT 1500)");writableDatabase.setTransactionSuccessful()}finally{writableDatabase.endTransaction()}}
+ fun getAll():List<NewsItem>{val out=mutableListOf<NewsItem>();readableDatabase.rawQuery("SELECT title,summary,link,source,category,image,time FROM articles ORDER BY time DESC",null).use{c->while(c.moveToNext())out.add(NewsItem(c.getString(0),c.getString(1)?: "",c.getString(2),c.getString(3)?: "خبر",c.getString(4)?: "سایر",c.getString(5),c.getLong(6)))};return out}
+}
+
 private fun fetchFeed(feed:Feed):List<NewsItem>{
  val c=URL(feed.url).openConnection() as HttpURLConnection
  c.connectTimeout=12000;c.readTimeout=18000;c.instanceFollowRedirects=true
@@ -160,12 +179,12 @@ private fun fetchFeed(feed:Feed):List<NewsItem>{
   if(c.responseCode !in 200..299)return emptyList()
   c.inputStream.use{input->
    val x=Xml.newPullParser();x.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES,false);x.setInput(input,null)
-   val out=mutableListOf<NewsItem>();var inside=false;var tag="";var title="";var desc="";var link="";var image:String?=null;var date="";var feedCat=""
-   fun finish(){val t=clean(title);val url=resolve(feed.url,link);if(t.isNotBlank()&&url!=null)out.add(NewsItem(t,clean(desc).take(420),url,feed.name,feed.category.takeIf{it!="همه"}?:classify(feedCat+" "+t+" "+desc),resolve(feed.url,image?:""),parseDate(date)));title="";desc="";link="";image=null;date="";feedCat=""}
+   val out=mutableListOf<NewsItem>();var inside=false;var tag="";var title="";var desc="";var link="";var image:String?=null;var imageScore=-1;var date="";var feedCat=""
+   fun finish(){val t=clean(title);val url=resolve(feed.url,link);if(t.isNotBlank()&&url!=null)out.add(NewsItem(t,clean(desc).take(420),url,feed.name,feed.category.takeIf{it!="همه"}?:classify(feedCat+" "+t+" "+desc),resolve(feed.url,image?:""),parseDate(date)));title="";desc="";link="";image=null;imageScore=-1;date="";feedCat=""}
    var e=x.eventType
    while(e!=XmlPullParser.END_DOCUMENT&&out.size<80){
     when(e){
-     XmlPullParser.START_TAG->{val name=x.name.lowercase(Locale.ROOT);if(name=="item"||name=="entry")inside=true else if(inside){tag=name;if(name=="link"){val href=x.getAttributeValue(null,"href");if(!href.isNullOrBlank())link=href};if(name=="enclosure"||name.endsWith("thumbnail")||name.endsWith("content")){val u=x.getAttributeValue(null,"url")?:x.getAttributeValue(null,"href");if(!u.isNullOrBlank()&&image==null)image=u}}}
+     XmlPullParser.START_TAG->{val name=x.name.lowercase(Locale.ROOT);if(name=="item"||name=="entry")inside=true else if(inside){tag=name;if(name=="link"){val href=x.getAttributeValue(null,"href");if(!href.isNullOrBlank())link=href};if(name=="enclosure"||name.endsWith("thumbnail")||name.endsWith("content")){val u=x.getAttributeValue(null,"url")?:x.getAttributeValue(null,"href");val w=x.getAttributeValue(null,"width")?.toIntOrNull()?:0;val h=x.getAttributeValue(null,"height")?.toIntOrNull()?:0;val score=if(w>0&&h>0)w*h else if(name=="enclosure"||name.endsWith("content"))1 else 0;if(!u.isNullOrBlank()&&score>=imageScore){image=u;imageScore=score}}}}
      XmlPullParser.TEXT,XmlPullParser.CDSECT->if(inside){val v=x.text.orEmpty();when(tag){"title"->title+=v;"description","summary","content:encoded","content"->desc+=v;"link"->link+=v;"pubdate","published","updated","dc:date"->date+=v;"category"->feedCat+=" "+v}}
      XmlPullParser.END_TAG->if(x.name.equals("item",true)||x.name.equals("entry",true)){finish();inside=false;tag=""}
     };e=x.next()
