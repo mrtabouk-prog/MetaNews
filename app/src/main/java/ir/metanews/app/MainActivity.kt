@@ -173,8 +173,8 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
   loading=true;error=null
   val selectedFeeds=when(category){
    "همه"->feeds.filter{it.category=="همه"||!it.url.contains("/rss/")||it.url.substringAfter("/rss/").let{tail->!tail.contains("/")}}
-   "پربیننده‌ترین"->feeds.filter{it.category==category&&it.url.substringAfter("/rss/").substringBefore("/").let{v->v=="all"||v.toIntOrNull() in setOf(1,2,3,4,5,6,7,8,9,10,11,12,15)}}
-   "پربحث‌ترین"->feeds.filter{it.category==category&&it.url.substringAfter("/rss/").substringBefore("/").let{v->v=="all"||v.toIntOrNull() in setOf(1,2,3,4,5,6,7,8,9,10,11,12,15)}}
+   "پربیننده‌ترین"->feeds.filter{it.category==category&&it.url.substringAfter("/rss/").substringBefore("/").let{v->v=="all"||(v.toIntOrNull()?.let{it in setOf(1,2,3,4,5,6,7,8,9,10,11,12,15)}==true)}}
+   "پربحث‌ترین"->feeds.filter{it.category==category&&it.url.substringAfter("/rss/").substringBefore("/").let{v->v=="all"||(v.toIntOrNull()?.let{it in setOf(1,2,3,4,5,6,7,8,9,10,11,12,15)}==true)}}
    else->feeds.filter{it.category==category}
   }
   val got=withContext(Dispatchers.IO){val gate=Semaphore(8);selectedFeeds.map{f->async{gate.withPermit{runCatching{fetchFeed(f)}.getOrDefault(emptyList())}}}.awaitAll().flatten()}
