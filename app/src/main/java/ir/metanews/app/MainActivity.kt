@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MetaNewsScreen() {
+    val context = LocalContext.current
     val accent = Color(0xFF3D75F0)
     val navy = Color(0xFF101B35)
     var selected by remember { mutableStateOf("همه") }
@@ -98,7 +100,7 @@ private fun MetaNewsScreen() {
                     Spacer(Modifier.height(16.dp))
                     Text(opened!!.summary, fontSize = 16.sp, lineHeight = 27.sp, textAlign = TextAlign.Right)
                     Spacer(Modifier.height(24.dp))
-                    Button(onClick = { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(opened!!.link))) } }) { Text("مطالعه خبر در منبع") }
+                    Button(onClick = { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(opened!!.link))) } }) { Text("مطالعه خبر در منبع") }
                 }
             }
         } else {
