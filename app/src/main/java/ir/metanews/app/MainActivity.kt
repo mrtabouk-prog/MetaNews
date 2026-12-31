@@ -41,19 +41,16 @@ import java.util.Locale
 
 private data class NewsItem(val title:String,val summary:String,val link:String,val source:String,val category:String,val image:String?=null,val time:Long=0)
 private data class Feed(val name:String,val url:String,val category:String="همه")
-private val cats=listOf("همه","سیاست","اقتصاد","ورزش","فناوری","جامعه","جهان","فرهنگ و هنر")
+private val cats=listOf("همه","سیاسی","اقتصادی","ورزشی","حوادث","جهان","فرهنگی","سلامت","گوناگون","فناوری")
 private val feeds=listOf(
- Feed("گوگل نیوز","https://news.google.com/rss?hl=fa&gl=IR&ceid=IR:fa"),
- Feed("ایرنا","https://www.irna.ir/rss"), Feed("ایسنا","https://www.isna.ir/rss"),
- Feed("مهر","https://www.mehrnews.com/rss"), Feed("تسنیم","https://www.tasnimnews.com/fa/rss/feed/0/8/0/مهمترین-اخبار-تسنیم"),
- Feed("زومیت","https://www.zoomit.ir/feed/","فناوری"),
- Feed("گوگل نیوز","https://news.google.com/rss/search?q=سیاست+ایران&hl=fa&gl=IR&ceid=IR:fa","سیاست"),
- Feed("گوگل نیوز","https://news.google.com/rss/search?q=اقتصاد+بازار+ایران&hl=fa&gl=IR&ceid=IR:fa","اقتصاد"),
- Feed("گوگل نیوز","https://news.google.com/rss/search?q=ورزش+فوتبال+ایران&hl=fa&gl=IR&ceid=IR:fa","ورزش"),
- Feed("گوگل نیوز","https://news.google.com/rss/search?q=فناوری+علم+ایران&hl=fa&gl=IR&ceid=IR:fa","فناوری"),
- Feed("گوگل نیوز","https://news.google.com/rss/search?q=جامعه+حوادث+ایران&hl=fa&gl=IR&ceid=IR:fa","جامعه"),
- Feed("گوگل نیوز","https://news.google.com/rss/search?q=اخبار+جهان+بین‌الملل&hl=fa&gl=IR&ceid=IR:fa","جهان"),
- Feed("گوگل نیوز","https://news.google.com/rss/search?q=فرهنگ+هنر+سینما&hl=fa&gl=IR&ceid=IR:fa","فرهنگ و هنر")
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=3","سیاسی"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=8","ورزشی"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=4","اقتصادی"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=5","حوادث"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=13","فرهنگی"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=9","گوناگون"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=2","جهان"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=10","سلامت")
 )
 class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{MetaNewsApp()}}}
 
