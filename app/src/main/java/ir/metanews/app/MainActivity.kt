@@ -267,7 +267,7 @@ private fun fetchFeed(feed:Feed):List<NewsItem>{
   c.inputStream.use{input->
    val x=Xml.newPullParser();x.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES,false);x.setInput(input,null)
    val out=mutableListOf<NewsItem>();var inside=false;var tag="";var title="";var desc="";var link="";var image:String?=null;var imageScore=-1;var date="";var feedCat=""
-   fun finish(){val t=clean(title);val url=resolve(feed.url,link);if(t.isNotBlank()&&url!=null)out.add(NewsItem(t,clean(desc).take(420),url,feed.name,feed.category.takeIf{it!="همه"}?:classify(feedCat+" "+t+" "+desc),resolve(feed.url,image?:""),parseDate(date)));title="";desc="";link="";image=null;imageScore=-1;date="";feedCat=""}
+   fun finish(){val t=clean(title);val url=resolve(feed.url,link);if(t.isNotBlank()&&url!=null)out.add(NewsItem(t,clean(desc).take(6000),url,feed.name,feed.category.takeIf{it!="همه"}?:classify(feedCat+" "+t+" "+desc),resolve(feed.url,image?:""),parseDate(date)));title="";desc="";link="";image=null;imageScore=-1;date="";feedCat=""}
    var e=x.eventType
    while(e!=XmlPullParser.END_DOCUMENT&&out.size<80){
     when(e){
