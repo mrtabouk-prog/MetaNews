@@ -43,7 +43,7 @@ import java.util.Locale
 
 private data class NewsItem(val title:String,val summary:String,val link:String,val source:String,val category:String,val image:String?=null,val time:Long=0)
 private data class Feed(val name:String,val url:String,val category:String="همه")
-private val cats=listOf("همه","سیاسی","بین‌الملل","ورزشی","اجتماعی","اقتصادی","فرهنگی هنری","علمی پزشکی","فناوری","فیلم و صوت","عکس","استان‌ها","شهروند خبرنگار","وب‌گردی","حوادث و انتظامی","بانک و بورس","سینما و تئاتر","آموزش و دانشگاه")
+private val cats=listOf("همه","سیاسی","بین‌الملل","ورزشی","اجتماعی","اقتصادی","فرهنگی هنری","علمی پزشکی","فناوری","فیلم و صوت","عکس","استان‌ها","شهروند خبرنگار","وب‌گردی","حوادث و انتظامی","بانک و بورس","سینما و تئاتر","آموزش و دانشگاه","سایر")
 private val feeds=listOf(
  Feed("YJC","https://www.yjc.ir/fa/rss/allnews"),
  Feed("YJC","https://www.yjc.ir/fa/rss/1"),
