@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#f4f5f7"><title>متانیوز</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#17202e;--muted:#778092;--line:#e4e7ed;--brand:#b4163c;--soft:#fbe9ee; color-scheme:light}
+:root[data-theme=dark]{--bg:#10141c;--card:#1a202b;--ink:#edf0f5;--muted:#9ba5b7;--line:#2b3341;--brand:#ff6381;--soft:#38202a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:Vazirmatn,system-ui,sans-serif;line-height:1.8;padding-bottom:28px}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+header{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+h1{font-size:25px;font-weight:900;border-inline-start:5px solid var(--brand);padding-inline-start:10px;line-height:1.4}
+.actions{display:flex;gap:4px}.actions button{width:42px;height:42px;border-radius:50%;font-size:20px}
+.search{display:flex;gap:8px;padding:0 16px 12px}.search input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 12px;outline:none}
+.search button,.primary{background:var(--brand);color:white;border-radius:13px;padding:8px 15px;font-weight:700}
+.tabs{display:flex;gap:5px;overflow:auto;padding:0 12px;scrollbar-width:none}.tabs button{white-space:nowrap;padding:8px 11px;color:var(--muted);border-bottom:3px solid transparent}.tabs button.on{color:var(--ink);font-weight:800;border-color:var(--brand)}
+.tools{display:flex;align-items:center;gap:8px;padding:10px 16px}.tools select{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px}
+.note{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px}.hero{margin:12px 16px;border-radius:19px;overflow:hidden;background:var(--card);box-shadow:0 5px 22px #0000000b}.hero img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.hero .body{padding:12px 15px}.hero h2{font-size:18px;line-height:1.7}
+.item{display:flex;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer}.item section{flex:1;min-width:0}.item h3{font-size:14px;line-height:1.8}.item img{width:100px;height:78px;object-fit:cover;border-radius:13px;background:var(--line)}small{font-size:11px;color:var(--muted)}
+#detail,#settings{display:none;position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto}#detail.open,#settings.open{display:block}
+.detailbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}.detailbody{padding:14px 18px 38px}.detailbody img{width:100%;max-height:260px;object-fit:cover;border-radius:16px}.detailbody h2{font-size:21px;line-height:1.8;margin:12px 0 5px}.detailbody p{line-height:2.2;margin:16px 0}
+.panel{margin:24px 18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}.panel h2{font-size:20px;margin-bottom:8px}.panel p{font-size:13px;color:var(--muted);margin-bottom:15px}.panel input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);direction:ltr;text-align:left;margin-bottom:12px}.panel button{width:100%}.subtle{color:var(--muted);font-size:12px;text-align:center;margin-top:10px}
+.empty{margin:30px 20px;padding:25px;text-align:center;background:var(--card);border-radius:16px;color:var(--muted)}
+</style></head><body>
+<header><div class="top"><h1>متانیوز</h1><div class="actions"><button id="reload" aria-label="تازه‌سازی">⟳</button><button id="theme" aria-label="تغییر پوسته">◐</button><button id="keybtn" aria-label="تنظیم کلید API">⚙</button></div></div>
+<div class="search"><input id="query" placeholder="جست‌وجو در خبرها..." autocomplete="off"><button id="searchBtn">جست‌وجو</button></div><nav class="tabs" id="tabs"></nav>
+<div class="tools"><select id="source"><option value="">همه منابع خبری</option></select><small id="count"></small></div></header>
+<div class="note" id="note">در حال آماده‌سازی…</div><main id="list"></main>
+<div id="detail"><div class="detailbar"><button id="back">← بازگشت</button><button id="share">اشتراک‌گذاری</button></div><article class="detailbody" id="article"></article></div>
+<div id="settings"><div class="detailbar"><button id="closeSettings">← بازگشت</button><b>تنظیمات اتصال</b></div><div class="panel"><h2>اتصال به اَپی‌اِکو</h2><p>کلید API را از داشبورد اَپی‌اِکو دریافت و در این قسمت وارد کنید. کلید در حافظه امن اندروید رمزگذاری می‌شود و داخل کد برنامه قرار ندارد.</p><input id="apiKey" type="password" placeholder="apieco-key" autocomplete="off"><button class="primary" id="saveKey">ذخیره کلید و دریافت خبرها</button><div class="subtle">برای دریافت خبرها، داشتن کلید فعال اَپی‌اِکو ضروری است.</div></div></div>
+<script>
+const $=id=>document.getElementById(id), native=window.Android;
+const CATS=[['','همه خبرها'],['general','عمومی'],['business','اقتصادی'],['entertainment','فرهنگی و هنری'],['health','سلامت'],['science','علم و فناوری'],['sports','ورزشی'],['technology','فناوری']];
+let category='',page=1,activeArticle=null,seq=0,waiting={},sourceId='',searchMode=false;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function theme(t){document.documentElement.dataset.theme=t;if(native)native.bars(t==='dark');}
+theme(store.get('theme')||(native&&native.systemDark()?'dark':'light'));
+$('theme').onclick=()=>{let t=document.documentElement.dataset.theme==='dark'?'light':'dark';store.set('theme',t);theme(t)};
+function request(path){return new Promise((resolve,reject)=>{let id=++seq;waiting[id]={resolve,reject};native.fetch(id,path);});}
+window.onNative=(id,status,b64)=>{let w=waiting[id];if(!w)return;delete waiting[id];let raw='';try{raw=new TextDecoder().decode(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))}catch(e){}let data;try{data=JSON.parse(raw)}catch(e){data={message:raw||'پاسخ نامعتبر سرور'}}if(status<200||status>=300){w.reject(new Error(data.message||data.error||('خطای سرور '+status)));return;}w.resolve(data);};
+function enc(v){return encodeURIComponent(v||'')}
+function endpoint(){let p='pageSize=30&page='+page;if(searchMode){p+='&language=fa&sortBy=publishedAt&q='+enc($('query').value.trim());}else{p='country=ir&pageSize=30&page='+page+(category?'&category='+enc(category):'');if(sourceId)p+='&sources='+enc(sourceId);}return (searchMode?'everything?':'top-headlines?')+p;}
+function date(v){try{return new Date(v).toLocaleString('fa-IR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function node(tag,txt,cls){let e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
+function image(url){let i=node('img');i.loading='lazy';i.alt='';i.src=url||'';i.onerror=()=>i.remove();return i}
+function drawTabs(){ $('tabs').textContent='';CATS.forEach(([id,label])=>{let b=node('button',label,id===category?'on':'');b.onclick=()=>{category=id;searchMode=false;page=1;drawTabs();load()};$('tabs').append(b)});}
+function draw(items){$('list').textContent='';$('count').textContent=items.length?items.length.toLocaleString('fa-IR')+' خبر':'';if(!items.length){$('list').append(node('div','خبری برای نمایش پیدا نشد.','empty'));return;}items.forEach((a,i)=>{let title=a.title||'بدون عنوان',src=(a.source&&a.source.name)||'منبع خبری',meta=[src,date(a.publishedAt)].filter(Boolean).join('، ');if(i===0&&a.urlToImage){let card=node('div','','hero');card.append(image(a.urlToImage));let body=node('div','','body');body.append(node('h2',title),node('small',meta));card.append(body);card.onclick=()=>openArticle(a);$('list').append(card);}else{let card=node('div','','item'),body=node('section');body.append(node('h3',title),node('small',meta));card.append(body);if(a.urlToImage)card.append(image(a.urlToImage));card.onclick=()=>openArticle(a);$('list').append(card);}});if(items.length>=30){let more=node('button','خبرهای بیشتر','primary');more.style.cssText='display:block;margin:18px auto';more.onclick=()=>{page++;load(true)};$('list').append(more);}}
+async function load(append=false){if(!native){$('note').textContent='برای دریافت خبر واقعی، برنامه را روی اندروید اجرا کنید.';return;}if(!native.hasApiKey()){$('settings').classList.add('open');$('note').textContent='ابتدا کلید API را وارد کنید.';return;}if(!append){page=1;$('list').textContent='';} $('note').textContent='در حال دریافت خبرها…';try{let data=await request(endpoint());let items=Array.isArray(data.articles)?data.articles:[];if(append){let prev=window.lastItems||[];window.lastItems=prev.concat(items);draw(window.lastItems)}else{window.lastItems=items;draw(items)}$('note').textContent=data.totalResults!=null?'مجموع نتایج: '+Number(data.totalResults).toLocaleString('fa-IR'):'';store.set('lastNews',window.lastItems);}catch(e){let cached=store.get('lastNews');if(cached&&cached.length){window.lastItems=cached;draw(cached);$('note').textContent='اتصال برقرار نشد؛ خبرهای ذخیره‌شده نمایش داده می‌شوند. '+e.message;}else $('note').textContent='دریافت خبر ناموفق بود: '+e.message;}}
+async function loadSources(){try{let data=await request('sources?country=ir&language=fa');let sources=data.sources||[];$('source').textContent='';$('source').append(new Option('همه منابع خبری',''));sources.forEach(s=>$('source').append(new Option(s.name,s.id)));}catch(e){$('source').innerHTML='<option value="">همه منابع خبری</option>';}}
+$('source').onchange=()=>{sourceId=$('source').value;searchMode=false;page=1;load()};
+$('searchBtn').onclick=()=>{if(!$('query').value.trim())return;searchMode=true;page=1;load()};
+$('query').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchBtn').click()});
+$('reload').onclick=()=>load();
+function openArticle(a){activeArticle=a;$('article').textContent='';if(a.urlToImage)$('article').append(image(a.urlToImage));$('article').append(node('h2',a.title||''),node('small',[(a.source&&a.source.name)||'',date(a.publishedAt)].filter(Boolean).join('، ')));if(a.description)$('article').append(node('p',a.description));if(a.content)$('article').append(node('p',a.content));let b=node('button','مشاهده متن کامل در وب‌سایت منبع','primary');b.style.width='100%';b.onclick=()=>native.openUrl(a.url);$('article').append(b);$('detail').classList.add('open');}
+function back(){if($('detail').classList.contains('open')){$('detail').classList.remove('open');return true;}if($('settings').classList.contains('open')){$('settings').classList.remove('open');return true;}return false;}
+window.handleBack=back;$('back').onclick=back;$('closeSettings').onclick=back;
+$('keybtn').onclick=()=>$('settings').classList.add('open');
+$('saveKey').onclick=()=>{let k=$('apiKey').value.trim();if(!k){$('apiKey').focus();return;}if(!native.saveApiKey(k)){$('note').textContent='ذخیره کلید انجام نشد؛ دوباره تلاش کنید.';return;}$('apiKey').value='';$('settings').classList.remove('open');loadSources().then(load);};
+$('share').onclick=()=>{if(activeArticle&&activeArticle.url){if(navigator.share)navigator.share({title:activeArticle.title,url:activeArticle.url}).catch(()=>{});else native.openUrl(activeArticle.url)}};
+drawTabs();if(native&&native.hasApiKey()){loadSources().then(load)}else{$('settings').classList.add('open');$('note').textContent='برای شروع، کلید API اَپی‌اِکو را وارد کنید.';}
+</script></body></html>
