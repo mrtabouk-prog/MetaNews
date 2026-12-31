@@ -48,11 +48,11 @@ private val feeds=listOf(
  Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=4","اقتصادی"),
  Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=5","حوادث"),
  Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=13","فرهنگی"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=9","گوناگون"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=9","سایر"),
  Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=2","جهان"),
  Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=10","سلامت"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=11","تصویری"),
- Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=14","ویدیویی"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=11","سایر"),
+ Feed("شهرخبر","https://www.shahrekhabar.com/rss.jsp?type=14","سایر"),
  Feed("نورنیوز","https://nournews.ir/rss","همه"),
  Feed("نورنیوز","https://nournews.ir/feed","همه")
 )
@@ -159,14 +159,16 @@ private fun clean(v:String)=android.text.Html.fromHtml(v,android.text.Html.FROM_
 private fun norm(v:String)=v.replace('ي','ی').replace('ك','ک').replace('\u200c',' ').lowercase(Locale.ROOT)
 private fun classify(v:String):String{
  val t=norm(v);val rules=listOf(
- "ورزش" to listOf("فوتبال","ورزش","پرسپولیس","استقلال","والیبال","کشتی","لیگ برتر","تیم ملی","مربی"),
+ "ورزشی" to listOf("فوتبال","ورزش","پرسپولیس","استقلال","والیبال","کشتی","لیگ برتر","تیم ملی","مربی"),
  "اقتصادی" to listOf("اقتصاد","دلار","ارز","بورس","تورم","قیمت","بازار","بانک","مسکن","خودرو","طلا"),
- "فناوری" to listOf("فناوری","هوش مصنوعی","اینترنت","موبایل","گوشی","اپل","اندروید","مایکروسافت","علم","دانش"),
+ "فناوری" to listOf("فناوری","هوش مصنوعی","اینترنت","موبایل","گوشی","اپل","اندروید","مایکروسافت","نرم افزار"),
  "سیاسی" to listOf("سیاست","مجلس","دولت","وزیر","رئیس جمهور","انتخابات","دیپلماسی","تحریم"),
  "جهان" to listOf("جهان","بین الملل","آمریکا","روسیه","چین","اروپا","اسرائیل","غزه","سازمان ملل"),
- "هنر و سینما" to listOf("فرهنگ","هنر","سینما","فیلم","کتاب","موسیقی","تئاتر","بازیگر"),
- "اجتماعی" to listOf("جامعه","حوادث","پلیس","مدرسه","دانشگاه","سلامت","آموزش","هواشناسی"))
- return rules.maxByOrNull{it.second.count{key->norm(key) in t}}?.takeIf{it.second.any{key->norm(key) in t}}?.first?:"اجتماعی"
+ "سلامت" to listOf("سلامت","پزشکی","درمان","بیمارستان","واکسن","بیماری","دارو"),
+ "حوادث" to listOf("حوادث","تصادف","آتش سوزی","زلزله","پلیس","سرقت"),
+ "فرهنگی" to listOf("فرهنگ","هنر","سینما","فیلم","کتاب","موسیقی","تئاتر","بازیگر"),
+ "اجتماعی" to listOf("جامعه","مدرسه","دانشگاه","آموزش","هواشناسی"))
+ return rules.maxByOrNull{it.second.count{key->norm(key) in t}}?.takeIf{it.second.any{key->norm(key) in t}}?.first?:"سایر"
 }
 private fun parseDate(v:String):Long{if(v.isBlank())return 0;val ps=listOf("EEE, dd MMM yyyy HH:mm:ss Z","dd MMM yyyy HH:mm:ss Z","yyyy-MM-dd'T'HH:mm:ssXXX","yyyy-MM-dd'T'HH:mm:ss'Z'");return ps.firstNotNullOfOrNull{p->runCatching{SimpleDateFormat(p,Locale.US).parse(v.trim())?.time}.getOrNull()}?:0}
 private fun dateText(t:Long)=if(t<=0)"زمان انتشار نامشخص"else SimpleDateFormat("yyyy/MM/dd  HH:mm",Locale("fa","IR")).format(t)
