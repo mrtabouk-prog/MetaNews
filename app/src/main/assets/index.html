@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>متانیوز</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(Vazirmatn.woff2);font-display:swap}
+:root{--bg:#F4F5F7;--card:#FFFFFF;--ink:#17202E;--mute:#697386;--line:#E3E6EC;--brand:#B4163C;--soft:#FBE9EE;color-scheme:light}
+:root[data-theme=dark]{--bg:#10141C;--card:#1A202B;--ink:#E9ECF2;--mute:#98A2B5;--line:#2A3240;--brand:#FF5C7C;--soft:#371D28;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Vazirmatn,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8;padding-bottom:24px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+h1{font-size:25px;font-weight:900;border-inline-start:6px solid var(--brand);padding-inline-start:10px;line-height:1.4}
+.acts button{width:42px;height:42px;border-radius:50%;font-size:19px}
+.tabs,.chips{display:flex;gap:4px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.tabs button{white-space:nowrap;padding:8px 10px;color:var(--mute);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);font-weight:800;border-color:var(--brand)}
+.chips{gap:8px;padding:8px 16px}.chips:empty{display:none}
+.chips button{white-space:nowrap;padding:2px 14px;border:1px solid var(--line);border-radius:99px;font-size:13px}
+.chips button.on{background:var(--soft);border-color:var(--brand);color:var(--brand)}
+.modes{display:flex;gap:18px;padding:0 16px 6px;font-size:13px}.modes:empty{display:none}
+.modes button{color:var(--mute)}.modes button.on{color:var(--brand);font-weight:800}
+.ad{display:none;margin:10px 16px;padding:10px;border:1px dashed var(--line);border-radius:10px;text-align:center;font-size:13px;color:var(--mute)}
+#adBottom{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--card);border-radius:0}
+.note{margin:10px 16px;font-size:13px;color:var(--mute);text-align:center}.note:empty{display:none}
+.lead{margin:12px 16px;border-radius:20px;overflow:hidden;background:var(--card);cursor:pointer}
+.lead img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.lead div{padding:12px 16px}.lead h2{font-size:19px;line-height:1.7}
+.row{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.row section{flex:1;min-width:0}.row h3{font-size:15px;line-height:1.8}
+.row img{width:96px;height:78px;object-fit:cover;border-radius:14px}
+small{color:var(--mute);font-size:12px}
+#page{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;display:none}
+#page.open{display:block}
+#page article{padding:8px 20px 40px}#page img{width:100%;border-radius:16px;margin-bottom:14px}
+#page h2{font-size:22px;line-height:1.7;margin-bottom:6px}#page p{margin:16px 0;line-height:2.2}
+.main{display:block;width:100%;background:var(--brand);color:#fff;border-radius:14px;padding:12px;font-weight:700}
+:root[data-theme=dark] .main{color:#10141C}
+</style>
+</head>
+<body>
+<div class="ad" id="adTop"></div>
+<header>
+  <div class="top"><h1>متانیوز</h1>
+    <div class="acts"><button id="reload" aria-label="بارگذاری دوباره">⟳</button><button id="theme" aria-label="تغییر حالت روشن و تاریک">◐</button></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <nav class="chips" id="chips"></nav>
+  <nav class="modes" id="modes"></nav>
+</header>
+<div class="note" id="note"></div>
+<main id="list"></main>
+<div class="ad" id="adBottom"></div>
+<div id="page"><div class="top"><button id="back">بازگشت</button><button id="share">اشتراک‌گذاری</button></div><article id="art"></article></div>
+<script>
+const ADS = { top: '', bottom: '' };   // متن تبلیغ؛ خالی یعنی پنهان
+const BASE = 'https://yjc.ir';
+const $ = id => document.getElementById(id);
+const native = window.Android;
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+};
+
+/* ---------- theme ---------- */
+const sysDark = () => native ? native.systemDark() : matchMedia('(prefers-color-scheme: dark)').matches;
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  if (native) native.bars(t === 'dark');
+}
+applyTheme(store.get('theme') || (sysDark() ? 'dark' : 'light'));
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  store.set('theme', t); applyTheme(t);
+};
+
+/* ---------- network ---------- */
+let seq = 0; const waiting = {};
+window.onNative = (id, ok, b64) => {
+  const w = waiting[id]; if (!w) return; delete waiting[id];
+  if (!ok) return w.reject(new Error('network'));
+  w.resolve(new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))));
+};
+function get(url){
+  if (!native) return Promise.reject(new Error('preview'));
+  return new Promise((resolve, reject) => { waiting[++seq] = {resolve, reject}; native.fetch(seq, url); });
+}
+
+/* ---------- parsing ---------- */
+const abs = u => { try { const x = new URL(u, BASE); if (x.protocol === 'http:') x.protocol = 'https:'; return x.href; } catch(e) { return ''; } };
+const textOf = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.trim();
+function parseFeed(xml){
+  const doc = new DOMParser().parseFromString(xml.trim(), 'text/xml');
+  if (doc.querySelector('parsererror')) throw new Error('xml');
+  return [...doc.getElementsByTagName('item')].map(it => {
+    const tag = n => it.getElementsByTagName(n)[0];
+    const val = n => tag(n) ? tag(n).textContent.trim() : '';
+    const desc = val('description');
+    const inDesc = new DOMParser().parseFromString(desc, 'text/html').querySelector('img');
+    const media = tag('enclosure') || tag('media:content') || tag('media:thumbnail');
+    const img = (media && media.getAttribute('url')) || (inDesc && inDesc.getAttribute('src')) || '';
+    return { title: textOf(val('title')), link: abs(val('link')), text: textOf(desc),
+             date: val('pubDate'), cat: val('category'), img: img ? abs(img) : '' };
+  });
+}
+
+/* ---------- UI ---------- */
+// فهرست رسمی فیدهای سایت (yjc.ir/fa/rss)
+const CATS = [{id:'all', name:'تازه‌ترین', subs:[]}, ...[{"id":"1","name":"صفحه نخست","subs":[{"id":"1/129","name":"عناوین كل اخبار امروز"}]},{"id":"3","name":"سیاسی","subs":[{"id":"3/13","name":"مجلس"},{"id":"3/27","name":"دولت"},{"id":"3/14","name":"احزاب و تشکل‌ها"},{"id":"3/28","name":"دفاعی امنیتی"},{"id":"3/29","name":"سیاست خارجی"},{"id":"3/70","name":"امام و رهبری"},{"id":"3/15","name":"برنامه‌های ویژه خبری"}]},{"id":"9","name":"بین‌الملل","subs":[{"id":"9/121","name":"بین‌الملل"},{"id":"9/252","name":"افغانستان"},{"id":"9/228","name":"ایران"},{"id":"9/229","name":"خاورمیانه"},{"id":"9/251","name":"شرق آسیا"},{"id":"9/250","name":"اوراسیا"},{"id":"9/227","name":"اروپا و آمریکا"},{"id":"9/101","name":"اقتصاد بین الملل"},{"id":"9/226","name":"کافه بین‌الملل"}]},{"id":"8","name":"ورزشی","subs":[{"id":"8/60","name":"فوتبال و فوتسال"},{"id":"8/66","name":"توپ و تور"},{"id":"8/67","name":"پایه و آبی"},{"id":"8/64","name":"کشتی و رزمی"},{"id":"8/155","name":"دنیای ورزش"},{"id":"8/84","name":"سایر حوزه ها"}]},{"id":"5","name":"اجتماعی","subs":[{"id":"5/18","name":"شهری"},{"id":"5/99","name":"حوادث و انتظامی"},{"id":"5/76","name":"رفاه و تعاون"},{"id":"5/74","name":"محیط زیست"},{"id":"5/17","name":"حقوقی قضایی"},{"id":"5/20","name":"ازدواج و خانواده"},{"id":"5/159","name":"نظام وظیفه"}]},{"id":"6","name":"اقتصادی","subs":[{"id":"6/40","name":"بانک و بیمه"},{"id":"6/44","name":"بورس"},{"id":"6/41","name":"صنعت ، تجارت و کشاورزی"},{"id":"6/43","name":"اقتصاد و انرژی"},{"id":"6/77","name":"مسكن"},{"id":"6/78","name":"راه و شهرسازی"},{"id":"6/160","name":"نبض بازار"},{"id":"6/152","name":"استخدام"}]},{"id":"4","name":"فرهنگی هنری","subs":[{"id":"4/232","name":"تلدیو"},{"id":"4/47","name":"رادیو و تلویزیون"},{"id":"4/48","name":"سینما و تئاتر"},{"id":"4/50","name":"موسیقی و هنرهای تجسمی"},{"id":"4/52","name":"قرآن و عترت"},{"id":"4/53","name":"میراث فرهنگی و گردشگری"},{"id":"4/54","name":"کتاب و ادبیات"},{"id":"4/71","name":"فرهنگ مقاومت"},{"id":"4/145","name":"ساير حوزه ها"}]},{"id":"7","name":"علمی پزشکی","subs":[{"id":"7/168","name":"دانشگاه و كنكور"},{"id":"7/158","name":"آموزش و پرورش"},{"id":"7/57","name":"بهداشت و درمان"},{"id":"7/161","name":"کلينيک"},{"id":"7/83","name":"فناوری"},{"id":"7/58","name":"علوم فضایی و نجوم"},{"id":"7/156","name":"دانلود نرم‌افزار"}]},{"id":"11","name":"فیلم و صوت","subs":[{"id":"11/144","name":"فیلم و صوت"},{"id":"11/187","name":"گزارش استان ها"},{"id":"11/100","name":"آموزشی"}]},{"id":"2","name":"عکس","subs":[{"id":"2/171","name":"خبری"},{"id":"2/176","name":"استان‌ها"},{"id":"2/177","name":"مستند"},{"id":"2/173","name":"ورزشی"},{"id":"2/223","name":"بین الملل"},{"id":"2/172","name":"کاریکاتور"}]},{"id":"12","name":"استان‌ها","subs":[{"id":"17","name":"آذربایجان شرقی","modes":true},{"id":"18","name":"آذربایجان غربی","modes":true},{"id":"19","name":"اردبیل","modes":true},{"id":"20","name":"اصفهان","modes":true},{"id":"21","name":"البرز","modes":true},{"id":"22","name":"ایلام","modes":true},{"id":"23","name":"بوشهر","modes":true},{"id":"25","name":"چهارمحال و بختیاری","modes":true},{"id":"26","name":"خراسان جنوبی","modes":true},{"id":"27","name":"خراسان رضوی","modes":true},{"id":"28","name":"خراسان شمالی","modes":true},{"id":"29","name":"خوزستان","modes":true},{"id":"30","name":"زنجان","modes":true},{"id":"31","name":"سمنان","modes":true},{"id":"32","name":"سیستان و بلوچستان","modes":true},{"id":"33","name":"فارس","modes":true},{"id":"34","name":"قزوین","modes":true},{"id":"35","name":"قم","modes":true},{"id":"36","name":"کردستان","modes":true},{"id":"37","name":"کرمان","modes":true},{"id":"38","name":"کرمانشاه","modes":true},{"id":"39","name":"کهگیلویه و بویراحمد","modes":true},{"id":"40","name":"گلستان","modes":true},{"id":"41","name":"گیلان","modes":true},{"id":"42","name":"لرستان","modes":true},{"id":"43","name":"مازندران","modes":true},{"id":"44","name":"مرکزی","modes":true},{"id":"45","name":"هرمزگان","modes":true},{"id":"46","name":"همدان","modes":true},{"id":"47","name":"یزد","modes":true},{"id":"49","name":"مهاباد","modes":true},{"id":"50","name":"آبادان","modes":true}]},{"id":"15","name":"شهروند خبرنگار","subs":[]},{"id":"10","name":"وب‌گردی","subs":[{"id":"10/142","name":"وبگردی"},{"id":"10/230","name":"خواندنی‌ها"},{"id":"10/241","name":"مجله سرگرمی"},{"id":"10/249","name":"اخبار داغ"},{"id":"10/92","name":"مناسبتی"}]}]];
+const MODES = [['', 'تازه‌ها'], ['mostvisited', 'پربازدید'], ['mostcommented', 'پربحث']];
+let parent = CATS[0], current = CATS[0], mode = '', ticket = 0;
+const hasModes = c => !c.id.includes('/') || c.modes;
+function feedUrl(){
+  const path = current.id === 'all' ? (mode ? 'all' : 'allnews') : current.id;
+  return BASE + '/fa/rss/' + path + (mode ? '/' + mode : '');
+}
+function el(tag, text, cls){ const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+function when(d){
+  const t = new Date(d);
+  return isNaN(t) ? d : t.toLocaleString('fa-IR', {month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+function picture(src){ const i = el('img'); i.loading = 'lazy'; i.alt = ''; i.onerror = () => i.remove(); i.src = src; return i; }
+function drawTabs(){
+  const add = (box, name, on, act) => { const b = el('button', name, on ? 'on' : ''); b.onclick = act; $(box).append(b); };
+  ['tabs','chips','modes'].forEach(id => $(id).textContent = '');
+  CATS.forEach(c => add('tabs', c.name, c === parent, () => { parent = current = c; mode = ''; refresh(); }));
+  if (parent.subs.length) [{...parent, name:'همه'}, ...parent.subs].forEach(c =>
+    add('chips', c.name, c.id === current.id, () => { current = c; if (!hasModes(c)) mode = ''; refresh(); }));
+  if (hasModes(current)) MODES.forEach(([m, name]) => add('modes', name, m === mode, () => { mode = m; refresh(); }));
+  document.querySelectorAll('header nav .on').forEach(b => b.scrollIntoView({block:'nearest', inline:'center'}));
+}
+function refresh(){ drawTabs(); window.scrollTo(0, 0); load(); }
+function draw(items){
+  $('list').textContent = '';
+  items.forEach((n, i) => {
+    const lead = i === 0 && n.img;
+    const card = el('div', '', lead ? 'lead' : 'row');
+    card.tabIndex = 0;
+    const body = el(lead ? 'div' : 'section');
+    body.append(el(lead ? 'h2' : 'h3', n.title), el('small', [n.cat, when(n.date)].filter(Boolean).join('، ')));
+    if (lead) card.append(picture(n.img), body);
+    else { card.append(body); if (n.img) card.append(picture(n.img)); }
+    card.onclick = () => openNews(n);
+    card.onkeydown = e => { if (e.key === 'Enter') openNews(n); };
+    $('list').append(card);
+  });
+}
+async function load(){
+  const mine = ++ticket, url = feedUrl(), key = 'feed:' + url;
+  const old = store.get(key);
+  if (old) draw(old); else $('list').textContent = '';
+  $('note').textContent = 'در حال دریافت خبرها…';
+  if (!native) {
+    draw(Array.from({length:6}, (_, i) => ({ title:'عنوان نمونه‌ی خبر شماره ' + (i+1).toLocaleString('fa-IR'),
+      text:'این متن نمونه است و فقط برای دیدن ظاهر برنامه نمایش داده می‌شود.', date:new Date().toISOString(), cat:current.name, link:BASE, img:'' })));
+    $('note').textContent = 'پیش‌نمایش ظاهر با خبرهای نمونه. خبر واقعی فقط در اپ اندروید دریافت می‌شود.';
+    return;
+  }
+  try {
+    const items = parseFeed(await get(url));
+    if (mine !== ticket) return;
+    store.set(key, items); draw(items);
+    $('note').textContent = items.length ? '' : 'این دسته فعلا خبری ندارد.';
+  } catch (e) {
+    if (mine !== ticket) return;
+    $('note').textContent = 'دریافت خبر ناموفق بود. اینترنت را بررسی کنید و دکمه‌ی ⟳ را بزنید.' + (old ? ' خبرهای ذخیره‌شده را می‌بینید.' : '');
+  }
+}
+let shown = null;
+function openNews(n){
+  shown = n;
+  const a = $('art'); a.textContent = '';
+  if (n.img) a.append(picture(n.img));
+  a.append(el('h2', n.title), el('small', when(n.date)), el('p', n.text || 'برای خواندن این خبر متن کامل را باز کنید.'));
+  const b = el('button', 'خواندن متن کامل', 'main');
+  b.onclick = () => native ? native.openFull(n.link) : window.open(n.link);
+  a.append(b);
+  $('page').classList.add('open'); $('page').scrollTop = 0;
+  if (native) native.article(true);
+}
+window.handleBack = () => {
+  if ($('page').classList.contains('open')) { $('page').classList.remove('open'); if (native) native.article(false); return true; }
+  return false;
+};
+$('back').onclick = window.handleBack;
+$('share').onclick = () => {
+  if (navigator.share) navigator.share({title: shown.title, url: shown.link}).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(shown.link).then(() => $('share').textContent = 'پیوند کپی شد');
+};
+$('reload').onclick = load;
+for (const [id, text] of [['adTop', ADS.top], ['adBottom', ADS.bottom]])
+  if (text) { $(id).textContent = text; $(id).style.display = 'block'; }
+if (ADS.bottom) document.body.style.paddingBottom = '70px';
+drawTabs(); load();
+</script>
+</body>
+</html>
